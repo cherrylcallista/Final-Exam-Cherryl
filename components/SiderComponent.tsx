@@ -1,6 +1,6 @@
 "use client"
 import { useApp } from "@/context/AppContext";
-import { Avatar, Button, Divider, Layout, Menu, Typography } from "antd"
+import { Button, Layout, Menu } from "antd"
 import { usePathname, useRouter } from "next/navigation";
 
 function SiderComponent() {

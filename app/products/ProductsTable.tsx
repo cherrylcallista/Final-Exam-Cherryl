@@ -8,28 +8,30 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchOutlined, DeleteFilled, EditFilled, EyeFilled } from '@ant-design/icons';
 import Highlighter from 'react-highlight-words'; 
 import { clientFetchCategories, clientFetchProducts, clientUpdateProduct, clientAddProduct, clientSoftDeleteProduct } from '@/utils/services';
+import AddProductModal from './AddProductModal';
+import EditProductModal from './EditProductModal';
 
 type DataIndex = keyof ProductType;
 
 function ProductsTable() {
     const { selectedCategory, setSelectedCategory } = useAppContext()
     const { modal, message } = App.useApp();
-    const [searchText, setSearchText] = useState('');
-    const [searchedColumn, setSearchedColumn] = useState('');
-    const [avaiableCategories, setAvaiableCategories] = useState<ColumnFilterItem[]>([]); 
-    const [productData, setProductData] = useState<ProductType[]>([]); 
-    const [loading, setLoading] = useState<boolean>(false); 
+    const [ searchText, setSearchText ] = useState('');
+    const [ searchedColumn, setSearchedColumn ] = useState('');
+    const [ avaiableCategories, setAvaiableCategories ] = useState<ColumnFilterItem[]>([]); 
+    const [ productData, setProductData ] = useState<ProductType[]>([]); 
+    const [ loading, setLoading ] = useState<boolean>(false); 
     const searchInput = useRef<InputRef>(null);
 
-    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [selectedProduct, setSelectedProduct] = useState<ProductType | null>(null);
-    const [editLoading, setEditLoading] = useState(false);
+    const [ isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [ selectedProduct, setSelectedProduct ] = useState<ProductType | null>(null);
+    const [ editLoading, setEditLoading ] = useState(false);
 
-    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-    const [addLoading, setAddLoading] = useState(false);
+    const [ isAddModalOpen, setIsAddModalOpen ] = useState(false);
+    const [ addLoading, setAddLoading ] = useState(false);
 
-    const [editForm] = Form.useForm();
-    const [addForm] = Form.useForm();
+    const [ editForm ] = Form.useForm();
+    const [ addForm ] = Form.useForm();
 
 
     const handleSearch = (
@@ -119,13 +121,13 @@ function ProductsTable() {
     async function handleDelete(id: number) {
         modal.confirm({
             title: "Delete Product?",
-            content: "This will permanently delete the product.",
+            content: `This will delete product ID ${id}`,
             okType: "danger",
             onOk: async () => {
                 try {
-                    await clientSoftDeleteProduct(id); // Ensure this calls the soft delete endpoint
-                    message.success("Product soft deleted successfully");
-                    loadProducts(); // Reload products after deletion
+                    await clientSoftDeleteProduct(id); 
+                    message.success("Product deleted successfully");
+                    loadProducts(); 
                 } catch (error: any) {
                     message.error(error.message || "Failed to delete product");
                 }
@@ -321,193 +323,23 @@ function ProductsTable() {
                 />
             }
 
-            {/* ADD PRODUCT MODAL */}
-            <Modal
-                title="Add Product"
-                open={isAddModalOpen}
-                onCancel={closeAddModal}
-                footer={null}
-                width={600}
-            >
-                <Form
-                    form={addForm}
-                    layout="vertical"
-                    onFinish={handleAddSubmit}
-                    autoComplete="off"
-                >
-                    <Form.Item 
-                        name="name" 
-                        label="Product Name" 
-                        rules={[{ required: true, message: "Please enter product name" }]}
-                    >
-                        <Input placeholder="Enter product name" />
-                    </Form.Item>
-
-                    <Form.Item 
-                        name="description" 
-                        label="Description" 
-                        rules={[{ required: true, message: "Please enter description" }]}
-                    >
-                        <Input.TextArea rows={4} placeholder="Enter product description" />
-                    </Form.Item>
-
-                    <Row gutter={16}>
-                        <Col span={12}>
-                            <Form.Item 
-                                name="price" 
-                                label="Price (Rp)" 
-                                rules={[{ required: true, message: "Please enter price" }]}
-                            >
-                                <InputNumber 
-                                    min={0} 
-                                    style={{ width: "100%" }}
-                                    placeholder="0"
-                                />
-                            </Form.Item>
-                        </Col>
-
-                        <Col span={12}>
-                            <Form.Item
-                                name="stock"
-                                label="Stock"
-                                rules={[{ required: true, message: "Please enter stock" }]}
-                            >
-                                <InputNumber 
-                                    min={0} 
-                                    precision={0}
-                                    style={{ width: "100%" }}
-                                    placeholder="0"
-                                />
-                            </Form.Item>
-                        </Col>
-                    </Row>
-
-                    <Form.Item 
-                        name="category" 
-                        label="Category" 
-                        rules={[{ required: true, message: "Please enter category" }]}
-                    >
-                        <Input placeholder="e.g., Electronics, Fashion" />
-                    </Form.Item>
-
-                    <Form.Item 
-                        name="image" 
-                        label="Image URL"
-                        rules={[{ type: "url", message: "Please enter a valid URL" }]}
-                    >
-                        <Input placeholder="https://example.com/image.jpg" />
-                    </Form.Item>
-
-                    <Form.Item style={{ marginBottom: 0, textAlign: "right" }}>
-                        <Space>
-                            <Button onClick={closeAddModal}>
-                                Cancel
-                            </Button>
-                            <Button 
-                                type="primary" 
-                                htmlType="submit" 
-                                loading={addLoading}
-                            >
-                                Add Product
-                            </Button>
-                        </Space>
-                    </Form.Item>
-                </Form>
-            </Modal>
+            <AddProductModal 
+                isAddModalOpen={isAddModalOpen}
+                closeAddModal={closeAddModal}
+                addForm={addForm}
+                handleAddSubmit={handleAddSubmit}
+                addLoading={addLoading}
+            />
 
             {/* EDIT MODAL WITH FORM */}
-            <Modal
-                title={`Edit Product: ${selectedProduct?.name}`}
-                open={isEditModalOpen}
-                onCancel={closeEditModal}
-                footer={null}
-                width={600}
-            >
-                <Form
-                    form={editForm}
-                    layout="vertical"
-                    onFinish={handleEditSubmit}
-                    autoComplete="off"
-                >
-                    <Form.Item 
-                        name="name" 
-                        label="Product Name" 
-                        rules={[{ required: true, message: "Please enter product name" }]}
-                    >
-                        <Input placeholder="Enter product name" />
-                    </Form.Item>
-
-                    <Form.Item 
-                        name="description" 
-                        label="Description" 
-                        rules={[{ required: true, message: "Please enter description" }]}
-                    >
-                        <Input.TextArea rows={4} placeholder="Enter product description" />
-                    </Form.Item>
-
-                    <Row gutter={16}>
-                        <Col span={12}>
-                            <Form.Item 
-                                name="price" 
-                                label="Price (Rp)" 
-                                rules={[{ required: true, message: "Please enter price" }]}
-                            >
-                                <InputNumber 
-                                    min={0} 
-                                    style={{ width: "100%" }}
-                                    placeholder="0"
-                                />
-                            </Form.Item>
-                        </Col>
-
-                        <Col span={12}>
-                            <Form.Item
-                                name="stock"
-                                label="Stock"
-                                rules={[{ required: true, message: "Please enter stock" }]}
-                            >
-                                <InputNumber 
-                                    min={0} 
-                                    precision={0}
-                                    style={{ width: "100%" }}
-                                    placeholder="0"
-                                />
-                            </Form.Item>
-                        </Col>
-                    </Row>
-
-                    <Form.Item 
-                        name="category" 
-                        label="Category" 
-                        rules={[{ required: true, message: "Please enter category" }]}
-                    >
-                        <Input placeholder="e.g., Electronics, Fashion" />
-                    </Form.Item>
-
-                    <Form.Item 
-                        name="image" 
-                        label="Image URL"
-                        rules={[{ type: "url", message: "Please enter a valid URL" }]}
-                    >
-                        <Input placeholder="https://example.com/image.jpg" />
-                    </Form.Item>
-
-                    <Form.Item style={{ marginBottom: 0, textAlign: "right" }}>
-                        <Space>
-                            <Button onClick={closeEditModal}>
-                                Cancel
-                            </Button>
-                            <Button 
-                                type="primary" 
-                                htmlType="submit" 
-                                loading={editLoading}
-                            >
-                                Save Changes
-                            </Button>
-                        </Space>
-                    </Form.Item>
-                </Form>
-            </Modal>
+            <EditProductModal 
+                selectedProduct={selectedProduct}
+                isEditModalOpen={isEditModalOpen}
+                closeEditModal={closeEditModal}
+                editForm={editForm}
+                handleEditSubmit={handleEditSubmit}
+                editLoading={editLoading}
+            />
         </Space>
     )
 }

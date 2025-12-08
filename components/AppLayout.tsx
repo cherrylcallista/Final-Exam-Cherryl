@@ -1,4 +1,3 @@
-import React from 'react'
 import { Layout } from "antd"
 import { HeaderComponent, SiderComponent } from './exportComponents'
 import { Content } from 'antd/es/layout/layout'
